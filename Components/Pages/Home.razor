@@ -1,0 +1,146 @@
+﻿@page "/"
+@inject Journal.Services.AnalyticsService Analytics
+@inject Journal.Services.JournalService Journal
+@inject NavigationManager Nav
+@using Journal.Models
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4 fade-in">
+        <div>
+            <h1>Dashboard</h1>
+            <p class="text-muted">Overview of your journey</p>
+        </div>
+        <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("editor")'>
+            <i class="fa-solid fa-pen-fancy me-2"></i> Write Today
+        </button>
+    </div>
+
+    @if (data == null)
+    {
+        <div class="text-center mt-5"><div class="spinner-border text-primary"></div></div>
+    }
+    else
+    {
+        <div class="row g-4 mb-4 fade-in">
+            <!-- Stats Cards -->
+            <div class="col-md-3">
+                <div class="card p-3 d-flex flex-row align-items-center gap-3">
+                    <div class="rounded-circle bg-primary bg-opacity-10 p-3 text-primary">
+                        <i class="fa-solid fa-fire fa-2x"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 fw-bold">@data.CurrentStreak</h3>
+                        <small class="text-muted">Current Streak</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 d-flex flex-row align-items-center gap-3">
+                    <div class="rounded-circle bg-warning bg-opacity-10 p-3 text-warning">
+                        <i class="fa-solid fa-trophy fa-2x"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 fw-bold">@data.LongestStreak</h3>
+                        <small class="text-muted">Best Streak</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 d-flex flex-row align-items-center gap-3">
+                    <div class="rounded-circle bg-info bg-opacity-10 p-3 text-info">
+                        <i class="fa-solid fa-book-open fa-2x"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 fw-bold">@data.TotalEntries</h3>
+                        <small class="text-muted">Total Entries</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                 <div class="card p-3 d-flex flex-row align-items-center gap-3">
+                    <div class="rounded-circle bg-success bg-opacity-10 p-3 text-success">
+                        <i class="fa-solid fa-paragraph fa-2x"></i>
+                    </div>
+                    <div>
+                         <h3 class="mb-0 fw-bold">@data.TotalWords</h3>
+                        <small class="text-muted">Total Words</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 fade-in" style="animation-delay: 0.1s;">
+            <!-- Mood Chart -->
+            <div class="col-md-6 mb-4">
+                <div class="card p-4 h-100">
+                    <h5 class="mb-4">Mood Distribution</h5>
+                    <div class="d-flex flex-column gap-3">
+                        @foreach(var mood in data.MoodDistribution)
+                        {
+                            <div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>@mood.Key</span>
+                                    <span>@mood.Value</span>
+                                </div>
+                                <div class="progress" style="height: 8px; border-radius: 4px;">
+                                    <div class="progress-bar" role="progressbar" 
+                                         style="width: @((double)mood.Value/data.TotalEntries*100)%; background-color: @GetMoodColor(mood.Key)"></div>
+                                </div>
+                            </div>
+                        }
+                        @if(!data.MoodDistribution.Any()) { <div class="text-center text-muted py-5">No mood data yet</div> }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent -->
+            <div class="col-md-6 mb-4">
+                 <div class="card p-4 h-100">
+                    <h5 class="mb-4">Recent Entries</h5>
+                     @if (recentEntries == null || !recentEntries.Any())
+                    {
+                        <div class="text-center py-5 text-muted">
+                            <p>No entries yet. Start your journey!</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-column gap-3">
+                            @foreach(var entry in recentEntries)
+                            {
+                                <div class="p-3 border rounded hover-shadow cursor-pointer d-flex justify-content-between align-items-center"
+                                     style="background: var(--bg-color); transition: 0.2s;"
+                                     @onclick='() => Nav.NavigateTo($"editor/{entry.Date:yyyy-MM-dd}")'>
+                                    <div>
+                                        <h6 class="mb-1 fw-bold">@(string.IsNullOrEmpty(entry.Title) ? "Untitled" : entry.Title)</h6>
+                                        <small class="text-muted">@entry.Date.ToString("ddd, MMM dd")</small>
+                                    </div>
+                                    <span class="fs-4">@GetMoodEmoji(entry.PrimaryMood, entry.PrimaryMood)</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                 </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private AnalyticsData data;
+    private List<JournalEntry> recentEntries;
+
+    protected override async Task OnInitializedAsync()
+    {
+        data = await Analytics.GetAnalyticsAsync();
+        var allEntries = await Journal.GetAllEntriesAsync();
+        recentEntries = allEntries.OrderByDescending(e => e.Date).Take(4).ToList();
+    }
+    
+    // Quick helper fallback if Mood model isn't available in context directly or logic simplified
+    private string GetMoodColor(string name) => Mood.PredefinedMoods.FirstOrDefault(m => m.Name == name)?.Color ?? "#ccc";
+    private string GetMoodEmoji(string name, string fallback) {
+         var m = Mood.PredefinedMoods.FirstOrDefault(x => x.Name == name);
+         return m?.Emoji ?? "😐";
+    }
+}

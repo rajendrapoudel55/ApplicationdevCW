@@ -1,0 +1,164 @@
+@page "/editor"
+@page "/editor/{DateString}"
+@inject Journal.Services.JournalService Journal
+@inject NavigationManager Nav
+@inject Journal.Services.ToastService Toast
+@using Journal.Models
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4 fade-in">
+        <h1>@(IsEditing ? "Edit Entry" : "New Entry")</h1>
+        <div class="d-flex gap-2">
+             @if(IsEditing) { <button class="btn btn-outline-danger" @onclick="DeleteEntry"><i class="fa-solid fa-trash"></i></button> }
+             <button class="btn btn-primary" @onclick="SaveEntry"><i class="fa-solid fa-save me-1"></i> Save</button>
+        </div>
+    </div>
+
+    @if (entry == null)
+    {
+        <div class="text-center mt-5"><div class="spinner-border text-primary"></div></div>
+    }
+    else
+    {
+        <div class="row fade-in">
+            <div class="col-md-8">
+                <div class="card p-4 mb-4">
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Title</label>
+                        <input type="text" @bind="entry.Title" class="form-control fs-4" placeholder="Give your day a title..." style="font-weight: 500;" />
+                    </div>
+
+                    <div class="mb-3">
+                         <div class="d-flex justify-content-between mb-2">
+                            <label class="form-label fw-bold">Content</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" @bind="entry.IsRichText" id="rtToggle">
+                                <label class="form-check-label small" for="rtToggle">Rich Text</label>
+                            </div>
+                        </div>
+                        
+                         <textarea @bind="entry.Content" class="form-control" rows="18" 
+                            style="line-height: 1.6; font-size: 1.1rem; resize: none; border-color: rgba(0,0,0,0.1);" 
+                            placeholder="What's on your mind today?"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card p-4 mb-4">
+                    <label class="form-label fw-bold">Date</label>
+                    <InputDate @bind-Value="entry.Date" class="form-control mb-3" />
+                    
+                    <label class="form-label fw-bold">How are you feeling?</label>
+                    <div class="d-flex flex-wrap gap-3 justify-content-center py-2">
+                        @foreach(var mood in Mood.PredefinedMoods)
+                        {
+                            <div class="mood-item @(entry.PrimaryMood == mood.Name ? "selected" : "")" 
+                                 @onclick="() => entry.PrimaryMood = mood.Name"
+                                 title="@mood.Name">
+                                <span style="font-size: 2rem;">@mood.Emoji</span>
+                            </div>
+                        }
+                    </div>
+                    <div class="text-center mt-2 fw-bold text-primary">
+                        @entry.PrimaryMood
+                    </div>
+                </div>
+
+                <div class="card p-4">
+                    <label class="form-label fw-bold">Tags</label>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                         @foreach(var tag in Tag.PredefinedTags)
+                        {
+                            <span class="badge rounded-pill @(entry.TagList.Contains(tag.Name) ? "bg-primary" : "tag-pill")" 
+                                  style="cursor:pointer; padding: 8px 12px;" @onclick="() => ToggleTag(tag.Name)">
+                                @tag.Name
+                            </span>
+                        }
+                    </div>
+                    <div class="input-group">
+                        <input type="text" class="form-control" placeholder="Add custom tag" @bind="newTag" />
+                        <button class="btn btn-outline-secondary" @onclick="AddCustomTag"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .mood-item {
+        cursor: pointer;
+        opacity: 0.5;
+        transition: transform 0.2s, opacity 0.2s;
+        border-radius: 50%;
+        padding: 5px;
+    }
+    .mood-item:hover {
+        transform: scale(1.2);
+        opacity: 0.8;
+    }
+    .mood-item.selected {
+        opacity: 1;
+        transform: scale(1.3);
+        background: rgba(var(--primary-rgb), 0.1);
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+</style>
+
+@code {
+    [Parameter] public string? DateString { get; set; }
+    private JournalEntry? entry;
+    private bool IsEditing = false;
+    private string newTag = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        DateTime date = DateTime.Today;
+        if (!string.IsNullOrEmpty(DateString) && DateTime.TryParse(DateString, out DateTime d)) date = d;
+        
+        var existing = await Journal.GetEntryByDateAsync(date);
+        if (existing != null)
+        {
+            entry = existing;
+            IsEditing = true;
+        }
+        else
+        {
+            entry = new JournalEntry { Date = date, CreatedAt = DateTime.Now, UpdatedAt = DateTime.Now };
+            IsEditing = false;
+        }
+    }
+
+    private void ToggleTag(string tag)
+    {
+        var tags = entry.TagList;
+        if (tags.Contains(tag)) tags.Remove(tag); else tags.Add(tag);
+        entry.TagList = tags;
+    }
+
+    private void AddCustomTag()
+    {
+        if (!string.IsNullOrWhiteSpace(newTag))
+        {
+            ToggleTag(newTag.Trim());
+            newTag = "";
+        }
+    }
+
+    private async Task SaveEntry()
+    {
+        await Journal.SaveEntryAsync(entry);
+        Toast.ShowSuccess("Entry saved successfully!");
+        // Delay navigation slightly for UX
+        await Task.Delay(500);
+        Nav.NavigateTo("/");
+    }
+
+    private async Task DeleteEntry()
+    {
+        await Journal.DeleteEntryAsync(entry.Id);
+        Toast.ShowInfo("Entry deleted.");
+        Nav.NavigateTo("/");
+    }
+}

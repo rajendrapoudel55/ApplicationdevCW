@@ -1,0 +1,92 @@
+@page "/settings"
+@inject JournalService Journal
+@inject AuthService Auth
+@inject NavigationManager Nav
+@using Microsoft.Maui.Controls
+
+<div class="container-fluid">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="mb-0">Settings</h2>
+        <a class="btn btn-outline-primary" href="themes">
+            <i class="fa-solid fa-palette me-2"></i> Themes
+        </a>
+    </div>
+
+    <div class="row mt-3">
+        <!-- Security -->
+        <div class="col-lg-6 mb-4">
+            <div class="card card-surface p-4 h-100">
+                <h4 class="mb-3">Security</h4>
+
+                <div class="mb-3">
+                    <label class="form-label">PIN Protection</label>
+                    @if (!Auth.IsProtectionEnabled)
+                    {
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-key"></i></span>
+                            <input type="password" class="form-control" placeholder="Set a 4-digit PIN" @bind="newPin" />
+                            <button class="btn btn-primary" @onclick="SetPin">Set</button>
+                        </div>
+                        <small class="text-muted d-block mt-2">Use a PIN to lock the app on launch.</small>
+                    }
+                    else
+                    {
+                        <div class="d-flex gap-2 align-items-center">
+                            <span class="badge bg-success-subtle text-success-emphasis px-3 py-2">
+                                <i class="fa-solid fa-shield-halved me-2"></i> PIN enabled
+                            </span>
+                            <button class="btn btn-outline-danger" @onclick="RemovePin">
+                                <i class="fa-solid fa-trash me-2"></i> Remove PIN
+                            </button>
+                        </div>
+                        <small class="text-muted d-block mt-2">Restart the app to see the lock screen again.</small>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Appearance -->
+        <div class="col-lg-6 mb-4">
+            <div class="card card-surface p-4 h-100">
+                <h4 class="mb-3">Appearance</h4>
+                <p class="text-muted mb-3">Choose a theme (light/dark) from the Themes page. Your sidebar stays #3b4953 for a consistent look.</p>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-primary" href="themes">
+                        <i class="fa-solid fa-palette me-2"></i> Open Themes
+                    </a>
+                    <a class="btn btn-outline-secondary" href="calendar">
+                        <i class="fa-solid fa-calendar-days me-2"></i> Calendar
+                    </a>
+                    <a class="btn btn-outline-secondary" href="timeline">
+                        <i class="fa-solid fa-clock-rotate-left me-2"></i> Timeline
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string newPin = "";
+
+    private async Task SetPin()
+    {
+        if (string.IsNullOrWhiteSpace(newPin) || newPin.Length < 4)
+        {
+            await Application.Current.MainPage.DisplayAlert("PIN", "Please enter at least 4 digits.", "OK");
+            return;
+        }
+
+        await Auth.SetPinAsync(newPin);
+        newPin = "";
+        StateHasChanged();
+        await Application.Current.MainPage.DisplayAlert("Success", "PIN set!", "OK");
+    }
+
+    private void RemovePin()
+    {
+        Auth.RemoveProtection();
+        StateHasChanged();
+    }
+}

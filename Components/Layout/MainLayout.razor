@@ -1,0 +1,170 @@
+﻿@inherits LayoutComponentBase
+@inject Journal.Services.ThemeService ThemeService
+@inject Journal.Services.AuthService AuthService
+@inject Journal.Services.DatabaseService DatabaseService
+@inject NavigationManager NavigationManager
+
+<div class="app-container @(ThemeService.CurrentTheme.IsDark ? "theme-dark" : "theme-light")" style="
+        --primary-color: @ThemeService.CurrentTheme.PrimaryColor;
+        --secondary-color: @ThemeService.CurrentTheme.SecondaryColor;
+        --bg-color: @ThemeService.CurrentTheme.BackgroundColor;
+        --card-bg: @ThemeService.CurrentTheme.CardBackground;
+        --text-color: @ThemeService.CurrentTheme.TextColor;">
+    @if (isLoading)
+    {
+        <div class="d-flex justify-content-center align-items-center vh-100">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    }
+    else if (isLocked)
+    {
+        <div class="lock-screen d-flex flex-column justify-content-center align-items-center vh-100">
+            <div class="card p-5 shadow-lg text-center" style="max-width: 400px; width: 100%;">
+                <i class="fa-solid fa-lock fa-3x mb-4 text-primary"></i>
+                <h2 class="mb-3">Journal Locked</h2>
+                <p class="text-muted mb-4">Please enter your PIN to continue</p>
+                
+                <div class="mb-3">
+                    <input type="password" @bind="pinInput" @onkeyup="HandleKeyUp" class="form-control form-control-lg text-center" placeholder="****" maxlength="8" />
+                </div>
+                
+                @if (showError)
+                {
+                    <div class="alert alert-danger py-2 mb-3">Incorrect PIN</div>
+                }
+
+                <button class="btn btn-primary btn-lg w-100" @onclick="Unlock">Unlock</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="layout-shell">
+            <!-- Vertical Navigation Bar (single color) -->
+            <aside class="side-nav" style="background-color: #3b4953">
+                <div class="side-title">
+                    <i class="fa-solid fa-book-journal-whills"></i>
+                    <span>Journal</span>
+                </div>
+
+                <nav class="side-links">
+                    <a href="" class="side-link @(IsActive("") ? "active" : "")">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="editor" class="side-link @(IsActive("editor") ? "active" : "")">
+                        <i class="fa-solid fa-pen-nib"></i>
+                        <span>Write</span>
+                    </a>
+                    <a href="calendar" class="side-link @(IsActive("calendar") ? "active" : "")">
+                        <i class="fa-regular fa-calendar-days"></i>
+                        <span>Calendar</span>
+                    </a>
+                    <a href="timeline" class="side-link @(IsActive("timeline") ? "active" : "")">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>Timeline</span>
+                    </a>
+<div class="side-spacer"></div>
+
+                    <a href="export" class="side-link @(IsActive("export") ? "active" : "")">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <span>Export PDF</span>
+                    </a>
+                    
+                    <button type="button" class="side-link side-toggle" @onclick="ToggleTheme" title="Toggle light/dark">
+                        <i class="fa-solid @(ThemeService.CurrentTheme.IsDark ? "fa-sun" : "fa-moon")"></i>
+                        <span>@(ThemeService.CurrentTheme.IsDark ? "Light Mode" : "Dark Mode")</span>
+                    </button>
+
+<a href="settings" class="side-link @(IsActive("settings") ? "active" : "")">
+                        <i class="fa-solid fa-gear"></i>
+                        <span>Settings</span>
+                    </a>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <div class="container">
+                    <Journal.Components.Shared.ToastContainer />
+                    @Body
+                </div>
+            </main>
+        </div>
+
+        <!-- Floating Action Button for Quick Entry -->
+        <a href="editor" class="fab" title="New Entry" style="background: linear-gradient(135deg, @ThemeService.CurrentTheme.SecondaryColor, @ThemeService.CurrentTheme.PrimaryColor)">
+            <i class="fa-solid fa-plus"></i>
+        </a>
+    }
+</div>
+
+@code {
+    private bool isLocked = false;
+    private bool isLoading = true;
+    private string pinInput = "";
+    private bool showError = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // 1. Ensure Database is ready
+        await DatabaseService.InitializeAsync();
+        
+        // 2. Check Security
+        if (AuthService.IsProtectionEnabled)
+        {
+            isLocked = true;
+        }
+
+        isLoading = false;
+        ThemeService.OnThemeChanged += StateHasChanged;
+    }
+
+    private void Unlock()
+    {
+        if (AuthService.ValidatePin(pinInput))
+        {
+            isLocked = false;
+            pinInput = "";
+            showError = false;
+        }
+        else
+        {
+            showError = true;
+            pinInput = "";
+        }
+    }
+
+    private void HandleKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            Unlock();
+        }
+    }
+
+    
+    private void ToggleTheme()
+    {
+        // Quick toggle between Default (light) and Dark themes
+        if (ThemeService.CurrentTheme.IsDark)
+            ThemeService.SetPreset("default");
+        else
+            ThemeService.SetPreset("dark");
+    }
+
+private bool IsActive(string path)
+    {
+        var currentPath = NavigationManager.Uri.Replace(NavigationManager.BaseUri, "").Split('?')[0];
+        if (path == "" && currentPath == "") return true;
+        if (path != "" && currentPath.StartsWith(path, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+    
+    public void Dispose()
+    {
+        ThemeService.OnThemeChanged -= StateHasChanged;
+    }
+}

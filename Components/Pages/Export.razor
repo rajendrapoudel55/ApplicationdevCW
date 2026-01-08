@@ -1,0 +1,74 @@
+@page "/export"
+@inject Journal.Services.ExportService ExportService
+@inject Journal.Services.JournalService Journal
+@inject Journal.Services.ToastService Toast
+@using Microsoft.Maui.ApplicationModel
+@using Microsoft.Maui.Storage
+
+<div class="container-fluid">
+    <h1 class="mb-4">Export PDF</h1>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card p-4">
+                <h5 class="mb-3">PDF Options</h5>
+                
+                <div class="mb-3">
+                    <label class="form-label">Date Range</label>
+                    <input type="date" class="form-control mb-2" @bind="startDate">
+                    <input type="date" class="form-control" @bind="endDate">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Format</label>
+                    <select class="form-select">
+                        <option>PDF (via Print)</option>
+                        <option disabled>Markdown (Coming Soon)</option>
+                        <option disabled>JSON (Coming Soon)</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary w-100" @onclick="GenerateExport">
+                    <i class="fa-solid fa-file-pdf me-2"></i> Generate PDF
+                </button>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card p-4 h-100">
+                <h5 class="mb-3">Preview</h5>
+                <div class="border p-3 rounded" style="background: var(--card-bg); color: var(--text-color); height: 500px; overflow-y: auto;">
+                    @((MarkupString)previewHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private DateTime startDate = DateTime.Today.AddMonths(-1);
+    private DateTime endDate = DateTime.Today;
+    private string previewHtml = "<p class='text-muted text-center mt-5'>Select options and click Generate to preview</p>";
+
+    private async Task GenerateExport()
+    {
+        var entries = await Journal.GetAllEntriesAsync();
+        var filtered = entries.Where(e => e.Date.Date >= startDate && e.Date.Date <= endDate).OrderBy(e => e.Date).ToList();
+
+        if (!filtered.Any())
+        {
+            Toast.ShowError("No entries found in selected range.");
+            return;
+        }
+
+        var html = ExportService.GenerateHtmlReport(filtered, startDate, endDate);
+        previewHtml = html; // Update preview
+        
+        // Actual Export
+        var path = Path.Combine(FileSystem.CacheDirectory, "journal_export.html");
+        await File.WriteAllTextAsync(path, html);
+        await Launcher.OpenAsync(new OpenFileRequest("Journal Export", new ReadOnlyFile(path)));
+        
+        Toast.ShowSuccess("Preview opened. Use Print → Save as PDF to export.");
+    }
+}
