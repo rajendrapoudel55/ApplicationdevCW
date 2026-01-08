@@ -1,0 +1,34 @@
+<!-- Components/Views/JournalEntryPage.xaml -->
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="coursework.Components.Views.JournalEntryPage"
+    Title="Journal Entry">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="12">
+
+            <Label Text="Daily Journal"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center" />
+
+            <Label Text="Create or edit your journal entry"
+                   FontSize="14"
+                   TextColor="Gray"
+                   HorizontalOptions="Center" />
+
+            <Entry Placeholder="Title" FontSize="16" />
+            <Editor Placeholder="Write your journal..."
+                    AutoSize="TextChanges"
+                    HeightRequest="200" />
+
+            <HorizontalStackLayout Spacing="10">
+                <Button Text="Save Entry" />
+                <Button Text="Cancel" />
+            </HorizontalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

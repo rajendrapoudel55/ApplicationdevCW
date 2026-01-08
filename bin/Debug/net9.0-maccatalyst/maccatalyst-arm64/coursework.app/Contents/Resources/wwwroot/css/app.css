@@ -1,0 +1,202 @@
+﻿/* ===============================
+   🌟 GLOBAL STYLES
+   =============================== */
+
+html, body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background-color: #f4f6fb;
+    color: #2c2c2c;
+}
+
+/* ===============================
+   🔗 LINKS & BUTTONS
+   =============================== */
+
+a, .btn-link {
+    color: #4f46e5;
+    font-weight: 500;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.btn-primary {
+    color: #ffffff;
+    background-color: #4f46e5;
+    border-color: #4338ca;
+    border-radius: 8px;
+}
+
+.btn-primary:hover {
+    background-color: #4338ca;
+}
+
+/* Focus highlight */
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.15rem #c7d2fe;
+}
+
+/* ===============================
+   📄 CONTENT LAYOUT
+   =============================== */
+
+.content {
+    padding-top: 1.2rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+/* ===============================
+   🧭 NAVIGATION MENU
+   =============================== */
+
+.navbar {
+    background-color: #1e1e2f;
+}
+
+.navbar-brand {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+/* Sidebar menu items */
+.nav-link {
+    color: #e5e7eb;
+    padding: 0.6rem 1rem;
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+}
+
+/* Active menu */
+.nav-link.active {
+    background-color: #4f46e5;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* Hover effect */
+.nav-link:hover {
+    background-color: #37375a;
+    color: #ffffff;
+}
+
+/* ===============================
+   📝 FORMS & INPUTS
+   =============================== */
+
+.form-control,
+textarea,
+select {
+    border-radius: 6px;
+    border: 1px solid #d1d5db;
+}
+
+/* Valid / Invalid states */
+.valid.modified:not([type=checkbox]) {
+    outline: 2px solid #22c55e; /* ✅ */
+}
+
+.invalid {
+    outline: 2px solid #ef4444; /* ❌ */
+}
+
+.validation-message {
+    color: #ef4444;
+    font-size: 0.85rem;
+}
+
+/* ===============================
+   📦 CARDS (Journal Entries)
+   =============================== */
+
+.card {
+    background-color: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+/* ===============================
+   ⚠️ ERROR HANDLING UI
+   =============================== */
+
+#blazor-error-ui {
+    background: #fef3c7;
+    color: #92400e;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.75rem;
+    top: 0.5rem;
+}
+
+/* Error boundary */
+.blazor-error-boundary {
+    background: #b91c1c;
+    color: white;
+    padding: 1rem 1rem 1rem 3.5rem;
+    border-radius: 8px;
+}
+
+.blazor-error-boundary::after {
+    content: "⚠️ An unexpected error has occurred.";
+}
+
+/* ===============================
+   📱 MOBILE SAFE AREA SUPPORT
+   =============================== */
+
+.status-bar-safe-area {
+    display: none;
+}
+
+@supports (-webkit-touch-callout: none) {
+    .status-bar-safe-area {
+        display: flex;
+        position: sticky;
+        top: 0;
+        height: env(safe-area-inset-top);
+        background-color: #f4f6fb;
+        width: 100%;
+        z-index: 1;
+    }
+
+    .flex-column,
+    .navbar-brand {
+        padding-left: env(safe-area-inset-left);
+    }
+
+    .calendar-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+table td {
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+table td:hover {
+    background-color: #e0e7ff;
+}
+
+}

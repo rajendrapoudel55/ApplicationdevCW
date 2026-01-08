@@ -1,0 +1,45 @@
+{
+  "Files": [
+    {
+      "Id": "/Users/rajendrapoudel/DotnetCoursework/coursework/obj/Debug/net9.0-maccatalyst/maccatalyst-arm64/scopedcss/bundle/coursework.styles.css",
+      "PackagePath": "staticwebassets/coursework.styles.css"
+    },
+    {
+      "Id": "/Users/rajendrapoudel/DotnetCoursework/coursework/wwwroot/css/app.css",
+      "PackagePath": "staticwebassets/css/app.css"
+    },
+    {
+      "Id": "/Users/rajendrapoudel/DotnetCoursework/coursework/wwwroot/css/bootstrap/bootstrap.min.css",
+      "PackagePath": "staticwebassets/css/bootstrap/bootstrap.min.css"
+    },
+    {
+      "Id": "/Users/rajendrapoudel/DotnetCoursework/coursework/wwwroot/css/bootstrap/bootstrap.min.css.map",
+      "PackagePath": "staticwebassets/css/bootstrap/bootstrap.min.css.map"
+    },
+    {
+      "Id": "/Users/rajendrapoudel/DotnetCoursework/coursework/wwwroot/index.html",
+      "PackagePath": "staticwebassets/index.html"
+    },
+    {
+      "Id": "obj/Debug/net9.0-maccatalyst/maccatalyst-arm64/staticwebassets/msbuild.build.coursework.props",
+      "PackagePath": "build\\coursework.props"
+    },
+    {
+      "Id": "obj/Debug/net9.0-maccatalyst/maccatalyst-arm64/staticwebassets/msbuild.buildMultiTargeting.coursework.props",
+      "PackagePath": "buildMultiTargeting\\coursework.props"
+    },
+    {
+      "Id": "obj/Debug/net9.0-maccatalyst/maccatalyst-arm64/staticwebassets/msbuild.buildTransitive.coursework.props",
+      "PackagePath": "buildTransitive\\coursework.props"
+    },
+    {
+      "Id": "obj/Debug/net9.0-maccatalyst/maccatalyst-arm64/staticwebassets/msbuild.coursework.Microsoft.AspNetCore.StaticWebAssetEndpoints.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssetEndpoints.props"
+    },
+    {
+      "Id": "obj/Debug/net9.0-maccatalyst/maccatalyst-arm64/staticwebassets/msbuild.coursework.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    }
+  ],
+  "ElementsToRemove": []
+}

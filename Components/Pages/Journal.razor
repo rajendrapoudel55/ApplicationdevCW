@@ -1,0 +1,164 @@
+@page "/journal"
+
+@inject AppDatabase Database
+
+<h3>📔 Daily Journal</h3>
+<hr />
+
+@if (viewModel == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div class="card p-3 mb-4">
+        <h5>@(viewModel.IsEditMode ? "✏️ Edit Entry" : "➕ New Entry")</h5>
+
+        <input class="form-control mb-2"
+               placeholder="Title"
+               @bind="viewModel.Title" />
+
+        <textarea class="form-control mb-2"
+                  rows="5"
+                  placeholder="Write your journal..."
+                  @bind="viewModel.Content">
+        </textarea>
+
+        <!-- MOODS -->
+        <label><strong>Primary Mood 😊</strong></label>
+        <select class="form-select mb-2" @bind="viewModel.PrimaryMood">
+            <option value="">Select</option>
+            @foreach (var m in Moods)
+            {
+                <option value="@m">@m</option>
+            }
+        </select>
+
+        <label><strong>Secondary Mood 😐</strong></label>
+        <select class="form-select mb-2" @bind="viewModel.SecondaryMood">
+            <option value="">None</option>
+            @foreach (var m in Moods)
+            {
+                <option value="@m">@m</option>
+            }
+        </select>
+
+        <!-- TAGS -->
+        <label><strong>Tags 🏷️</strong></label>
+        <div class="mb-2">
+            @foreach (var tag in Tags)
+            {
+                <label class="me-2">
+                    <input type="checkbox"
+                           checked="@viewModel.SelectedTags.Contains(tag)"
+                           @onchange="() => ToggleTag(tag)" />
+                    @tag
+                </label>
+            }
+        </div>
+
+        <button class="btn btn-primary me-2" @onclick="Save">
+            💾 @(viewModel.IsEditMode ? "Update" : "Save")
+        </button>
+
+        @if (viewModel.IsEditMode)
+        {
+            <button class="btn btn-secondary" @onclick="Cancel">
+                ❌ Cancel
+            </button>
+        }
+    </div>
+
+    <!-- SEARCH -->
+    <div class="mb-3">
+        <input class="form-control"
+               placeholder="Search..."
+               @bind="viewModel.SearchText" />
+
+        <button class="btn btn-secondary mt-2" @onclick="Search">
+            🔍 Search
+        </button>
+    </div>
+
+    <h5>📚 Journal Entries</h5>
+
+    @if (viewModel.Entries.Count == 0)
+    {
+        <p>No entries found.</p>
+    }
+    else
+    {
+        <ul class="list-group">
+            @foreach (var e in viewModel.Entries)
+            {
+                <li class="list-group-item">
+                    <strong>@e.EntryDate.ToShortDateString()</strong><br />
+                    <b>@e.Title</b><br />
+                    <small>@e.Content</small><br />
+                    <span>😊 @e.PrimaryMood | 😐 @e.SecondaryMood</span><br />
+                    <span>🏷️ @e.Tags</span>
+
+                    <div class="mt-2">
+                        <button class="btn btn-sm btn-warning me-2"
+                                @onclick="() => Edit(e)">
+                            ✏️ Edit
+                        </button>
+                        <button class="btn btn-sm btn-danger"
+                                @onclick="() => Delete(e)">
+                            🗑️ Delete
+                        </button>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+}
+
+@code {
+    private JournalEntryViewModel? viewModel;
+
+    private readonly List<string> Moods = new()
+    {
+        "Happy", "Calm", "Sad", "Stressed", "Angry"
+    };
+
+    private readonly List<string> Tags = new()
+    {
+        "Work", "Health", "Family", "Travel", "Study"
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        viewModel = new JournalEntryViewModel(Database);
+        await viewModel.LoadAsync();
+    }
+
+    private async Task Save() => await viewModel!.SaveAsync();
+
+    private async Task Delete(JournalEntry e) =>
+        await viewModel!.DeleteAsync(e);
+
+    private async Task Search() =>
+        await viewModel!.SearchAsync();
+
+    private void Edit(JournalEntry e) =>
+        viewModel!.Edit(e);
+
+    private void Cancel()
+    {
+        viewModel!.SelectedEntry = null;
+        viewModel.Title = "";
+        viewModel.Content = "";
+        viewModel.PrimaryMood = "";
+        viewModel.SecondaryMood = "";
+        viewModel.SelectedTags.Clear();
+    }
+
+    private void ToggleTag(string tag)
+    {
+        if (viewModel!.SelectedTags.Contains(tag))
+            viewModel.SelectedTags.Remove(tag);
+        else
+            viewModel.SelectedTags.Add(tag);
+    }
+}
