@@ -9,23 +9,23 @@
       "PackagePath": "staticwebassets/_framework/blazor.webview.js"
     },
     {
-      "Id": "/Users/roshan/Downloads/Journal/obj/Debug/net10.0-maccatalyst/maccatalyst-arm64/scopedcss/bundle/Journal.styles.css",
+      "Id": "/Users/roshan/Desktop/Journal/obj/Debug/net10.0-maccatalyst/maccatalyst-arm64/scopedcss/bundle/Journal.styles.css",
       "PackagePath": "staticwebassets/Journal.styles.css"
     },
     {
-      "Id": "/Users/roshan/Downloads/Journal/wwwroot/css/app.css",
+      "Id": "/Users/roshan/Desktop/Journal/wwwroot/css/app.css",
       "PackagePath": "staticwebassets/css/app.css"
     },
     {
-      "Id": "/Users/roshan/Downloads/Journal/wwwroot/css/bootstrap/bootstrap.min.css",
+      "Id": "/Users/roshan/Desktop/Journal/wwwroot/css/bootstrap/bootstrap.min.css",
       "PackagePath": "staticwebassets/css/bootstrap/bootstrap.min.css"
     },
     {
-      "Id": "/Users/roshan/Downloads/Journal/wwwroot/css/bootstrap/bootstrap.min.css.map",
+      "Id": "/Users/roshan/Desktop/Journal/wwwroot/css/bootstrap/bootstrap.min.css.map",
       "PackagePath": "staticwebassets/css/bootstrap/bootstrap.min.css.map"
     },
     {
-      "Id": "/Users/roshan/Downloads/Journal/wwwroot/index.html",
+      "Id": "/Users/roshan/Desktop/Journal/wwwroot/index.html",
       "PackagePath": "staticwebassets/index.html"
     },
     {

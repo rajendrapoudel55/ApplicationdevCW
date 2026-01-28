@@ -1,0 +1,97 @@
+/* Animation */
+.fade-in {
+    animation: fadeIn .35s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Layout */
+.editor-root {
+    max-width: 1200px;
+}
+
+.card-soft {
+    border-radius: 18px;
+    border: 1px solid #eee;
+    background: #fff;
+}
+
+.editor-title {
+    font-size: 1.6rem;
+    font-weight: 600;
+    border-radius: 14px;
+}
+
+.editor-content {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    border-radius: 14px;
+    resize: none;
+}
+
+/* Mood selector */
+.mood-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: center;
+}
+
+.mood-circle {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: .45;
+    transition: .2s ease;
+    font-size: 1.8rem;
+}
+
+.mood-circle:hover {
+    opacity: .8;
+    transform: scale(1.1);
+}
+
+.mood-circle.active {
+    opacity: 1;
+    background: rgba(124,58,237,.12);
+    transform: scale(1.15);
+}
+
+/* Tags */
+.tag-chip {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #f3f4f6;
+    transition: .15s;
+}
+
+.tag-chip:hover {
+    background: #e5e7eb;
+}
+
+.tag-chip.active {
+    background: #7c3aed;
+    color: #fff;
+}
+
+/* Buttons */
+.btn-gradient-primary {
+    background: linear-gradient(135deg,#7c3aed,#6d28d9);
+    color: #fff;
+    border: none;
+}

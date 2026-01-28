@@ -1,6 +1,6 @@
 {
   "profiles": {
-    "Windows Machine": {
+    "macOS": {
       "commandName": "Project",
       "nativeDebugging": false
     }

@@ -1,0 +1,1 @@
+-v --force --timestamp=none --sign - /Users/rajendrapoudel/Journal/bin/Debug/net9.0-maccatalyst/maccatalyst-arm64/Journal.app/Contents/MonoBundle/libe_sqlite3.dylib

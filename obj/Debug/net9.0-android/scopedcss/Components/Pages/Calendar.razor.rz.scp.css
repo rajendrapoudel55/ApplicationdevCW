@@ -1,0 +1,55 @@
+/* Calendar page styling */
+.calendar-grid[b-zh45tdomrl]{
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: .5rem;
+}
+
+.calendar-header[b-zh45tdomrl]{
+    text-align: center;
+    font-weight: 800;
+    letter-spacing: .2px;
+    padding: .35rem 0;
+    opacity: .8;
+}
+
+.calendar-day[b-zh45tdomrl]{
+    min-height: 6.5rem;
+    background: var(--card-bg);
+    border-radius: 1rem;
+    padding: .55rem .6rem;
+    border: 1px solid rgba(0,0,0,.06);
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+    transition: transform .08s ease, box-shadow .12s ease;
+}
+
+.calendar-day.bg-light[b-zh45tdomrl]{
+    background: rgba(0,0,0,.03) !important;
+    box-shadow: none;
+    border: 1px dashed rgba(0,0,0,.10);
+}
+
+.calendar-day:hover[b-zh45tdomrl]{
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(0,0,0,.10);
+}
+
+.calendar-day.has-entry[b-zh45tdomrl]{
+    border: 1px solid rgba(255,255,255,.20);
+    background: linear-gradient(135deg, rgba(255,255,255,.75), rgba(255,255,255,.35));
+}
+
+.calendar-day strong[b-zh45tdomrl]{
+    font-size: .95rem;
+}
+
+.calendar-day small[b-zh45tdomrl]{
+    opacity: .9;
+}
+
+/* Responsive */
+@media (max-width: 768px){
+    .calendar-grid[b-zh45tdomrl]{ gap: .35rem; }
+    .calendar-day[b-zh45tdomrl]{ min-height: 5.6rem; padding: .45rem .5rem; border-radius: .9rem; }
+    .calendar-header[b-zh45tdomrl]{ font-size: .85rem; }
+}
