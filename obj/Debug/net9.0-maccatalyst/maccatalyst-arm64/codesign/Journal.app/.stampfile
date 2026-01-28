@@ -1,1 +1,0 @@
--v --force --timestamp=none --sign - --entitlements /Users/rajendrapoudel/Journal/obj/Debug/net9.0-maccatalyst/maccatalyst-arm64/Entitlements.xcent /Users/rajendrapoudel/Journal/bin/Debug/net9.0-maccatalyst/maccatalyst-arm64/Journal.app
